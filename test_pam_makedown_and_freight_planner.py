@@ -35,7 +35,7 @@ class TestMakeDownAndFreightPlanner(unittest.TestCase):
         self.assertAlmostEqual(res.continuous_nominal_tank_l, (10000.0 / 24.0) / 0.8, places=2)
 
     def test_makedown_from_flow_and_dose_with_post_dilution(self) -> None:
-        # 10,000 m3/day * 2.0 mg/L = 20 kg/day; 10:1 post-dilution halves conc by 11x
+        # 10,000 m3/day * 2.0 mg/L = 20 kg/day; 9:1 post-dilution reduces conc by 10x (0.2% -> 0.02%)
         res = calculate_makedown(
             flow_m3_day=10000.0,
             dose_mg_l=2.0,

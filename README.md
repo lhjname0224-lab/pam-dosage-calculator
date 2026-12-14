@@ -51,21 +51,27 @@ Agitation time       : 45-60 minutes at low shear; use within 24 hours
 Note                 : Confirm final grade and dosage with site jar tests.
 ```
 
+## Additional Engineering Modules
+
+- **Sludge Dewatering Economics & Three-Solids Mass Balance**: `sludge_dewatering_economics.py` ([Guide](SLUDGE_DEWATERING_GUIDE.md))
+- **Make-Down Tank Sizing, Brine/Hardness Screening & Export Container Freight Planner**: `pam_makedown_and_freight_planner.py` ([Guide](MAKEDOWN_BRINE_FREIGHT_GUIDE.md))
+
 ## Online Tools & Technical Guides
 
 Prefer a browser-based calculator or full make-down & jar-test reference?
 
 - Interactive PAM Dosage Calculator: https://chinapolyacrylamide.com/tools/pam-dosage-consumption-calculator
 - Polymer Solution Preparation Tank Calculator: https://chinapolyacrylamide.com/tools/pam-solution-preparation-tank-calculator
+- PAM Container Load and Freight Inquiry Calculator: https://chinapolyacrylamide.com/tools/pam-container-load-freight-inquiry-calculator
 - PAM Grade Selector: https://chinapolyacrylamide.com/tools/pam-selector
 - Polyacrylamide Dosage Calculation Guide: https://chinapolyacrylamide.com/blog/polyacrylamide-dosage-calculation
 - Jar Test Procedure: https://chinapolyacrylamide.com/blog/polyacrylamide-jar-test-procedure
 
 ## About
 
-Maintained by the technical team at [ChinaPAM](https://chinapolyacrylamide.com) (export brand of Henan Jinghua New Material Technology Co., Ltd., Xinxiang, Henan, China).
+Maintained by the technical team at [ChinaPAM](https://chinapolyacrylamide.com/products/polyacrylamide) (export brand of Henan Jinghua New Material Technology Co., Ltd., Xinxiang, Henan, China).
 
-Need lab samples or grade recommendations for jar testing? Request samples via https://chinapolyacrylamide.com/request-quote.
+Need lab samples or grade recommendations for jar testing? Request samples via https://chinapolyacrylamide.com/request-quote?product=polyacrylamide&from=github_pam_dosage_calculator&cta_id=readme_about.
 
 ## License
 

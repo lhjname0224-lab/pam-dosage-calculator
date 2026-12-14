@@ -301,9 +301,14 @@ def evaluate_makeup_water(
     mg_caco3 = mg * MG_TO_CACO3
     total_caco3 = ca_caco3 + mg_caco3
 
-    ca_remove = max(0.0, ca - target_ca)
-    na2co3_mg_l = (ca_remove * CA_TO_NA2CO3) / (purity / 100.0)
-    na2co3_kg_m3 = na2co3_mg_l / 1000.0
+    if itype in ("anionic", "phpa", "paas"):
+        ca_remove = max(0.0, ca - target_ca)
+        na2co3_mg_l = (ca_remove * CA_TO_NA2CO3) / (purity / 100.0)
+        na2co3_kg_m3 = na2co3_mg_l / 1000.0
+    else:
+        ca_remove = 0.0
+        na2co3_mg_l = 0.0
+        na2co3_kg_m3 = 0.0
 
     diagnostics: List[str] = []
     risk = "LOW"
@@ -588,7 +593,9 @@ def _print_brine(res: BrineCheckResult) -> None:
     print(f"Magnesium hardness (as CaCO3): {res.mg_hardness_caco3_mg_l:,.1f} mg/L")
     print(f"Total hardness (as CaCO3)    : {res.total_hardness_caco3_mg_l:,.1f} mg/L")
     print(f"Water-chemistry risk level   : {res.risk_level}")
-    if res.ca_to_remove_mg_l > 0:
+    if res.ionic_type not in ("anionic", "phpa", "paas"):
+        print("Stoichiometric Na2CO3 dose   : Not applicable for CPAM/NPAM (avoid alkaline soda ash dosing with cationic PAM)")
+    elif res.ca_to_remove_mg_l > 0:
         print(
             f"Stoichiometric Na2CO3 dose   : {res.stoichiometric_na2co3_mg_l:,.1f} mg/L "
             f"({res.stoichiometric_na2co3_kg_per_m3:.4f} kg/m3 at {res.soda_ash_purity_pct:g}% purity) "
