@@ -116,6 +116,27 @@ class TestSludgeDewateringEconomics(unittest.TestCase):
             calculate_solids_capture_mass_balance(100, 3.0, 20.0, 3.5)
         with self.assertRaises(ValueError):
             calculate_dewatering_economics(100, 3.0, 5.0, "unknown")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            calculate_dewatering_economics(100, 3.0, 5.0, "supplied_product", operating_days_month=30.5)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            calculate_dewatering_economics(100, 3.0, 5.0, "supplied_product", operating_days_year=True)
+        with self.assertRaises(ValueError):
+            calculate_dewatering_economics(100, 3.0, 5.0, "supplied_product", solution_conc_pct=100.0)
+        with self.assertRaises(ValueError):
+            calculate_solids_capture_mass_balance(100, 3.0, 20.0, 0.15, operating_days_year=365.5)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            compare_powder_vs_emulsion(5.0, 6.0, 2400.0, 1550.0, operating_days_year=False)
+
+    def test_cli_help_succeeds_all_subcommands(self) -> None:
+        script = Path(__file__).with_name("sludge_dewatering_economics.py")
+        for args in (["--help"], ["cost", "--help"], ["capture", "--help"], ["compare-forms", "--help"]):
+            proc = subprocess.run(
+                [sys.executable, str(script), *args],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("usage:", proc.stdout)
 
     def test_cli_json_smoke(self) -> None:
         script = Path(__file__).with_name("sludge_dewatering_economics.py")

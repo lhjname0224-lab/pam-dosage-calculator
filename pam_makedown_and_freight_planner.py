@@ -183,18 +183,25 @@ def calculate_makedown(
     injected_conc_pct = conc / (1.0 + post_ratio)
 
     notes: List[str] = []
-    if form == "powder" and conc > 0.5:
-        notes.append(
-            f"Target dry-powder concentration ({conc:.2f}% w/w) exceeds the typical "
-            "0.1%-0.5% w/w industrial make-down band; high-MW grades (>12M Da) may "
-            "gel or form fisheyes without an eductor wetting cone."
-        )
+    if conc > 0.5:
+        if form == "powder":
+            notes.append(
+                f"Target dry-powder concentration ({conc:.2f}% w/w) exceeds the typical "
+                "0.1%-0.5% w/w industrial make-down band; high-MW grades (>12M Da) may "
+                "gel or form fisheyes without an eductor wetting cone."
+            )
+        else:
+            notes.append(
+                f"Target emulsion solution concentration ({conc:.2f}% w/w supplied) exceeds "
+                "the typical 0.1%-0.5% w/w dilute working band; confirm pump viscosity "
+                "limits and inversion water mixing."
+            )
     elif form == "powder" and conc < 0.05:
         notes.append(
             f"Target concentration ({conc:.3f}% w/w) is very dilute; verify tank "
             "footprint and keep batch holding time under 24 hours to prevent viscosity decay."
         )
-    elif form == "emulsion" and active_val is None:
+    if form == "emulsion" and active_val is None:
         notes.append(
             "Emulsion concentration is calculated on a supplied-product (% w/w) basis. "
             "Pass --active-pct from your lot TDS/COA (typically 25%-50%) to compute active polymer kg/day."
@@ -474,9 +481,13 @@ def calculate_freight_plan(
     """
     order = _require_non_negative("order_weight_kg", order_weight_kg)
     bag_wt = _require_positive("bag_weight_kg", bag_weight_kg)
-    if not isinstance(bags_per_pallet, int) or bags_per_pallet <= 0:
+    if isinstance(bags_per_pallet, bool) or not isinstance(bags_per_pallet, int) or bags_per_pallet <= 0:
         raise ValueError("bags_per_pallet must be a positive integer.")
-    if not isinstance(pallets_per_container, int) or pallets_per_container <= 0:
+    if (
+        isinstance(pallets_per_container, bool)
+        or not isinstance(pallets_per_container, int)
+        or pallets_per_container <= 0
+    ):
         raise ValueError("pallets_per_container must be a positive integer.")
     payload = _require_positive("cargo_payload_kg", cargo_payload_kg)
 
@@ -488,14 +499,22 @@ def calculate_freight_plan(
     if term not in VALID_INCOTERMS:
         raise ValueError(f"incoterm must be one of {VALID_INCOTERMS}.")
 
-    bag_count = math.ceil(order / bag_wt) if order > 0 else 0
+    if order > 0:
+        bag_ratio = order / bag_wt
+        bag_count = max(1, math.ceil(bag_ratio - 1e-12 * max(1.0, bag_ratio)))
+    else:
+        bag_count = 0
     packaged_kg = bag_count * bag_wt
     excess_kg = packaged_kg - order
-    pallet_count = math.ceil(bag_count / bags_per_pallet) if bag_count > 0 else 0
+    pallet_count = (bag_count + bags_per_pallet - 1) // bags_per_pallet if bag_count > 0 else 0
 
-    weight_containers = math.ceil(packaged_kg / payload) if packaged_kg > 0 else 0
+    if packaged_kg > 0:
+        wt_ratio = packaged_kg / payload
+        weight_containers = max(1, math.ceil(wt_ratio - 1e-12 * max(1.0, wt_ratio)))
+    else:
+        weight_containers = 0
     pallet_containers = (
-        math.ceil(pallet_count / pallets_per_container) if pallet_count > 0 else 0
+        (pallet_count + pallets_per_container - 1) // pallets_per_container if pallet_count > 0 else 0
     )
     container_count = max(weight_containers, pallet_containers)
 

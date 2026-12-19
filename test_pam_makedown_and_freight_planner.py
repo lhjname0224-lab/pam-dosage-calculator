@@ -159,6 +159,49 @@ class TestMakeDownAndFreightPlanner(unittest.TestCase):
                 cargo_payload_kg=0.0,
             )
 
+    def test_float_ceil_overshoot_bool_guard_and_emulsion_conc_note(self) -> None:
+        # 0.14 / 0.02 evaluates to 7.000000000000001 in IEEE 754 float; must yield 7 bags
+        res = calculate_freight_plan(
+            order_weight_kg=0.14,
+            bag_weight_kg=0.02,
+            bags_per_pallet=40,
+            pallets_per_container=20,
+            cargo_payload_kg=24000.0,
+        )
+        self.assertEqual(res.bag_count, 7)
+
+        res_tiny = calculate_freight_plan(
+            order_weight_kg=1e-13,
+            bag_weight_kg=25.0,
+            bags_per_pallet=40,
+            pallets_per_container=20,
+            cargo_payload_kg=24000.0,
+        )
+        self.assertEqual(res_tiny.bag_count, 1)
+
+        with self.assertRaises(ValueError):
+            calculate_freight_plan(
+                order_weight_kg=100.0,
+                bags_per_pallet=True,
+                pallets_per_container=20,
+                cargo_payload_kg=24000.0,
+            )
+        with self.assertRaises(ValueError):
+            calculate_freight_plan(
+                order_weight_kg=100.0,
+                bags_per_pallet=40,
+                pallets_per_container=False,
+                cargo_payload_kg=24000.0,
+            )
+
+        md = calculate_makedown(
+            supplied_polymer_kg_day=50.0,
+            solution_conc_pct=1.0,
+            product_form="emulsion",
+        )
+        self.assertTrue(any("exceeds" in n for n in md.engineering_notes))
+        self.assertTrue(any("supplied-product" in n for n in md.engineering_notes))
+
 
 if __name__ == "__main__":
     unittest.main()
