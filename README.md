@@ -55,15 +55,19 @@ Note                 : Confirm final grade and dosage with site jar tests.
 
 - **Sludge Dewatering Economics & Three-Solids Mass Balance**: `sludge_dewatering_economics.py` ([Guide](SLUDGE_DEWATERING_GUIDE.md))
 - **Make-Down Tank Sizing, Brine/Hardness Screening & Export Container Freight Planner**: `pam_makedown_and_freight_planner.py` ([Guide](MAKEDOWN_BRINE_FREIGHT_GUIDE.md))
+- **Concentration/Dosage Unit Converter & Factory TDS Screener**: `pam_unit_converter_and_tds_screener.py` ([Guide](UNIT_CONVERSION_AND_TDS_GUIDE.md))
 
 ## Online Tools & Technical Guides
 
 Prefer a browser-based calculator or full make-down & jar-test reference?
 
 - Interactive PAM Dosage Calculator: https://chinapolyacrylamide.com/tools/pam-dosage-consumption-calculator
+- PAM Concentration Unit Converter (ppm, % w/w, lb/MG, lb/bbl): https://chinapolyacrylamide.com/tools/pam-concentration-unit-converter
+- Polymer Dosage Unit Converter (kg/t DS, lb/dt, active-solids parity): https://chinapolyacrylamide.com/tools/polymer-dosage-unit-converter
 - Polymer Solution Preparation Tank Calculator: https://chinapolyacrylamide.com/tools/pam-solution-preparation-tank-calculator
 - PAM Container Load and Freight Inquiry Calculator: https://chinapolyacrylamide.com/tools/pam-container-load-freight-inquiry-calculator
 - PAM Grade Selector: https://chinapolyacrylamide.com/tools/pam-selector
+- Printable Factory Technical Data Sheets (6 Grades): https://chinapolyacrylamide.com/datasheets
 - Polyacrylamide Dosage Calculation Guide: https://chinapolyacrylamide.com/blog/polyacrylamide-dosage-calculation
 - Jar Test Procedure: https://chinapolyacrylamide.com/blog/polyacrylamide-jar-test-procedure
 

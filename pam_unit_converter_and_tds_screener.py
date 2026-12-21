@@ -513,7 +513,7 @@ def screen_tds_grade(
         elif prof.ionic_class == "PHPA":
             aging_time = "Extended hopper circulation / 60-90 min premix below 10 C"
         else:
-            aging_time = "60-90 min (cold-water adjustment below 10 C; baseline 45-60 min at 25 C)"
+            aging_time = f"60-90 min (cold-water adjustment below 10 C; baseline {prof.dissolution_25c_min} at 25 C)"
         checks.append(
             f"Cold make-up water ({water_temp_c:.1f} C): extend hydration residence time so polymer chains "
             "uncoil completely before dosing."
@@ -637,7 +637,8 @@ def _print_concentration(res: ConcentrationResult) -> None:
     print(f"--- Mass for {res.volume_m3:,.2f} m3 Water ({res.active_pct:.1f}% Active Product) ---")
     print(f"Active polymer mass   : {res.active_polymer_kg:,.3f} kg")
     print(f"Supplied product      : {res.supplied_product_kg:,.3f} kg ({res.supplied_product_lb:,.2f} lb)")
-    print(f"25 kg bags (input %)  : {res.bags_25kg_at_input_active}")
+    pack_label = "25 kg bags (input %)" if res.active_pct >= 80.0 else "25 kg pails (input %)"
+    print(f"{pack_label:<22}: {res.bags_25kg_at_input_active}")
     print(f"Equiv. >=90% dry PAM  : {res.equivalent_dry_90_kg:,.3f} kg ({res.bags_25kg_at_dry_90} x 25 kg bags)")
     if res.mass_reduction_vs_dry_90_pct is not None:
         print(f"Weight cut vs dry PAM : {res.mass_reduction_vs_dry_90_pct:.2f}%")
