@@ -117,6 +117,13 @@ def _require_non_negative(name: str, value: float) -> None:
         raise ValueError(f"{name} must be a finite number >= 0 (got {value}).")
 
 
+def _require_int_range(name: str, value: int, low: int, high: int) -> None:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} must be an integer between {low} and {high} (got {value!r}).")
+    if value < low or value > high:
+        raise ValueError(f"{name} must be between {low} and {high} (got {value}).")
+
+
 def _require_percent(name: str, value: float, allow_zero: bool = False) -> None:
     if not math.isfinite(value):
         raise ValueError(f"{name} must be a finite percentage (got {value}).")
@@ -193,13 +200,16 @@ def calculate_dewatering_economics(
         _require_non_negative("unit_price_usd_per_t", unit_price_usd_per_t)
     if not math.isfinite(operating_hours_day) or operating_hours_day <= 0 or operating_hours_day > 24:
         raise ValueError("operating_hours_day must be in (0, 24].")
-    if operating_days_month < 1 or operating_days_month > 31:
-        raise ValueError("operating_days_month must be between 1 and 31.")
-    if operating_days_year < 1 or operating_days_year > 366:
-        raise ValueError("operating_days_year must be between 1 and 366.")
+    _require_int_range("operating_days_month", operating_days_month, 1, 31)
+    _require_int_range("operating_days_year", operating_days_year, 1, 366)
 
     if solution_conc_pct is not None:
         _require_percent("solution_conc_pct", solution_conc_pct)
+        if solution_conc_pct > 5.0:
+            raise ValueError(
+                "solution_conc_pct must be <= 5.0% w/w for the 1 kg/L dilute-solution approximation "
+                f"(typical working range: 0.1-0.5% w/w; got {solution_conc_pct})."
+            )
         _require_positive("batches_per_day", batches_per_day)
         if not math.isfinite(tank_fill_factor) or tank_fill_factor <= 0 or tank_fill_factor > 1:
             raise ValueError("tank_fill_factor must be in (0, 1].")
@@ -322,8 +332,7 @@ def calculate_solids_capture_mass_balance(
         raise ValueError(
             "cake_solids_pct must be strictly greater than feed_solids_pct for dewatering."
         )
-    if operating_days_year < 1 or operating_days_year > 366:
-        raise ValueError("operating_days_year must be between 1 and 366.")
+    _require_int_range("operating_days_year", operating_days_year, 1, 366)
     if target_cake_solids_pct is not None:
         _require_percent("target_cake_solids_pct", target_cake_solids_pct)
         if target_cake_solids_pct <= feed_solids_pct:
@@ -395,8 +404,7 @@ def compare_powder_vs_emulsion(
     _require_positive("emulsion_price_usd_per_t", emulsion_price_usd_per_t)
     _require_percent("powder_active_pct", powder_active_pct)
     _require_percent("emulsion_active_pct", emulsion_active_pct)
-    if operating_days_year < 1 or operating_days_year > 366:
-        raise ValueError("operating_days_year must be between 1 and 366.")
+    _require_int_range("operating_days_year", operating_days_year, 1, 366)
 
     annual_active_t = (dry_solids_t_day * active_dose_kg_per_t_ds * operating_days_year) / 1000.0
     powder_supplied_t_year = annual_active_t / (powder_active_pct / 100.0)
@@ -455,7 +463,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_cost = sub.add_parser("cost", help="Calculate polymer demand, USD/t DS cost, and tank sizing.")
     p_cost.add_argument("--flow", type=float, required=True, help="Wet sludge flow (m3/day).")
-    p_cost.add_argument("--feed-solids", type=float, required=True, help="Feed solids (% w/w).")
+    p_cost.add_argument("--feed-solids", type=float, required=True, help="Feed solids (%% w/w).")
     p_cost.add_argument("--dose", type=float, required=True, help="Polymer dose (kg/t DS).")
     p_cost.add_argument(
         "--dose-basis",
@@ -464,22 +472,22 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Explicit dose basis: supplied_product or active_polymer.",
     )
     p_cost.add_argument("--sg", type=float, default=1.02, help="Sludge specific gravity (default: 1.02).")
-    p_cost.add_argument("--active-pct", type=float, default=None, help="Confirmed active polymer (% w/w).")
+    p_cost.add_argument("--active-pct", type=float, default=None, help="Confirmed active polymer (%% w/w).")
     p_cost.add_argument("--price", type=float, default=None, help="Delivered unit price (USD/t supplied).")
     p_cost.add_argument("--hours", type=float, default=24.0, help="Operating hours/day (default: 24).")
     p_cost.add_argument("--days-month", type=int, default=30, help="Operating days/month (default: 30).")
     p_cost.add_argument("--days-year", type=int, default=365, help="Operating days/year (default: 365).")
-    p_cost.add_argument("--solution-conc", type=float, default=None, help="Make-down solution conc (% w/w).")
+    p_cost.add_argument("--solution-conc", type=float, default=None, help="Make-down solution conc (%% w/w, <= 5.0).")
     p_cost.add_argument("--batches-day", type=float, default=4.0, help="Batches prepared per day (default: 4).")
     p_cost.add_argument("--fill-factor", type=float, default=0.80, help="Tank fill factor (default: 0.80).")
 
     p_cap = sub.add_parser("capture", help="Run three-solids capture mass balance and cake hauling delta.")
     p_cap.add_argument("--flow", type=float, required=True, help="Wet sludge flow (m3/day).")
-    p_cap.add_argument("--feed-solids", type=float, required=True, help="Feed solids Cf (% w/w).")
-    p_cap.add_argument("--cake-solids", type=float, required=True, help="Cake solids Ck (% w/w).")
-    p_cap.add_argument("--centrate-solids", type=float, required=True, help="Centrate/filtrate solids Cs (% w/w).")
+    p_cap.add_argument("--feed-solids", type=float, required=True, help="Feed solids Cf (%% w/w).")
+    p_cap.add_argument("--cake-solids", type=float, required=True, help="Cake solids Ck (%% w/w).")
+    p_cap.add_argument("--centrate-solids", type=float, required=True, help="Centrate/filtrate solids Cs (%% w/w).")
     p_cap.add_argument("--sg", type=float, default=1.02, help="Sludge specific gravity (default: 1.02).")
-    p_cap.add_argument("--target-cake", type=float, default=None, help="Target cake solids (% w/w) for hauling delta.")
+    p_cap.add_argument("--target-cake", type=float, default=None, help="Target cake solids (%% w/w) for hauling delta.")
     p_cap.add_argument("--hauling-cost", type=float, default=None, help="Wet cake disposal cost (USD/wet t).")
     p_cap.add_argument("--days-year", type=int, default=365, help="Operating days/year (default: 365).")
 
@@ -488,8 +496,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--active-dose", type=float, required=True, help="Active polymer dose (kg active/t DS).")
     p_cmp.add_argument("--powder-price", type=float, required=True, help="Dry powder price (USD/t delivered).")
     p_cmp.add_argument("--emulsion-price", type=float, required=True, help="Inverse emulsion price (USD/t delivered).")
-    p_cmp.add_argument("--powder-active", type=float, default=90.0, help="Dry powder active % (default: 90).")
-    p_cmp.add_argument("--emulsion-active", type=float, default=40.0, help="Emulsion active % (default: 40).")
+    p_cmp.add_argument("--powder-active", type=float, default=90.0, help="Dry powder active %% (default: 90).")
+    p_cmp.add_argument("--emulsion-active", type=float, default=40.0, help="Emulsion active %% (default: 40).")
     p_cmp.add_argument("--days-year", type=int, default=365, help="Operating days/year (default: 365).")
 
     return parser
